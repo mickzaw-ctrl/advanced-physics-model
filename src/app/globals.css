@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-image:
+    radial-gradient(1100px 600px at 12% -10%, rgba(56, 189, 248, 0.12), transparent 60%),
+    radial-gradient(900px 500px at 100% 0%, rgba(167, 139, 250, 0.12), transparent 55%);
+  background-attachment: fixed;
+}
+
+.panel {
+  background: linear-gradient(180deg, rgba(20, 28, 48, 0.92), rgba(12, 18, 34, 0.92));
+  border: 1px solid rgba(99, 130, 190, 0.18);
+  box-shadow: 0 20px 45px rgba(2, 6, 20, 0.45);
+}
+
+.glow-ring {
+  box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 0 30px rgba(56, 189, 248, 0.15);
+}
+
+input[type="range"] {
+  accent-color: #38bdf8;
+}
+
+::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(99, 130, 190, 0.35);
+  border-radius: 999px;
+}

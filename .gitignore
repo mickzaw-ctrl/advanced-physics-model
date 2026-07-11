@@ -1,0 +1,19 @@
+# Next.js
+.next/
+out/
+node_modules/
+.env
+.env.local
+.env.production
+
+# Build
+dist/
+build/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
