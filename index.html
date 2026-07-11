@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Physics Model</title>
+  <style>
+    :root {
+      --bg:       #05070f;
+      --surface:  #0d1117;
+      --card:     #111827;
+      --border:   #1f2937;
+      --accent:   #6366f1;
+      --accent2:  #38bdf8;
+      --accent3:  #a78bfa;
+      --green:    #34d399;
+      --pink:     #f472b6;
+      --text:     #e2e8f0;
+      --muted:    #94a3b8;
+      --radius:   12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* ── HERO ────────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 100px 24px 80px;
+      text-align: center;
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(99,102,241,.25) 0%, transparent 65%),
+        radial-gradient(ellipse 50% 40% at 80% 80%, rgba(167,139,250,.12) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 14px;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--accent2);
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+      background: linear-gradient(135deg, #e2e8f0 30%, var(--accent3) 70%, var(--accent2) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+    }
+
+    .hero p {
+      max-width: 640px;
+      margin: 0 auto 36px;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+
+    .btn-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 12px 24px;
+      border-radius: var(--radius);
+      font-size: .95rem; font-weight: 600;
+      text-decoration: none;
+      transition: opacity .15s, transform .15s;
+    }
+    .btn:hover { opacity: .85; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost   { border: 1px solid var(--border); color: var(--text); background: transparent; }
+
+    /* ── STATS ───────────────────────────────────────────── */
+    .stats {
+      display: flex; justify-content: center; gap: 40px;
+      flex-wrap: wrap;
+      padding: 12px 24px 56px;
+      border-bottom: 1px solid var(--border);
+    }
+    .stat { text-align: center; }
+    .stat-val { font-size: 1.9rem; font-weight: 800; color: var(--accent2); }
+    .stat-lab { font-size: .75rem; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; }
+
+    /* ── SECTIONS ────────────────────────────────────────── */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 24px; }
+
+    section { padding: 72px 0; }
+    section + section { border-top: 1px solid var(--border); }
+
+    .section-label {
+      font-size: .72rem; color: var(--accent); text-transform: uppercase;
+      letter-spacing: .1em; font-weight: 700; margin-bottom: 10px;
+    }
+    h2 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 700; margin-bottom: 14px; letter-spacing: -.02em;
+    }
+    .section-sub { color: var(--muted); max-width: 580px; margin-bottom: 48px; }
+
+    /* ── MODULE CARDS ────────────────────────────────────── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      transition: border-color .2s, transform .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: var(--card-accent, var(--accent));
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .card:hover { border-color: var(--accent3); transform: translateY(-3px); }
+
+    .card-icon {
+      width: 44px; height: 44px;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 10px;
+      background: rgba(99,102,241,.12);
+      margin-bottom: 16px;
+      font-size: 1.4rem;
+    }
+    .card h3 { font-size: 1.05rem; font-weight: 700; margin-bottom: 8px; }
+    .card p  { font-size: .87rem; color: var(--muted); line-height: 1.55; }
+
+    /* ── EQUATION BOX ────────────────────────────────────── */
+    .eq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 640px) { .eq-grid { grid-template-columns: 1fr; } }
+
+    .eq-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+    }
+    .eq-box h4 { font-size: .85rem; color: var(--accent2); margin-bottom: 12px; font-weight: 600; letter-spacing: .04em; }
+    .eq-box pre {
+      font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+      font-size: .82rem; color: #c4b5fd; line-height: 1.7;
+      white-space: pre-wrap;
+    }
+
+    /* ── API TABLE ───────────────────────────────────────── */
+    .api-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .api-item {
+      display: flex; align-items: flex-start; gap: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      transition: border-color .2s;
+    }
+    .api-item:hover { border-color: var(--accent); }
+
+    .method {
+      font-family: monospace; font-size: .78rem; font-weight: 700;
+      padding: 3px 10px; border-radius: 6px;
+      white-space: nowrap; flex-shrink: 0; margin-top: 2px;
+    }
+    .get  { background: rgba(52,211,153,.15); color: var(--green); }
+    .post { background: rgba(251,146,60,.15);  color: #fb923c; }
+
+    .api-path  { font-family: monospace; font-size: .9rem; font-weight: 600; color: var(--accent2); }
+    .api-desc  { font-size: .85rem; color: var(--muted); margin-top: 4px; }
+
+    /* ── PIPELINE ────────────────────────────────────────── */
+    .pipeline {
+      display: flex; align-items: center; gap: 0;
+      flex-wrap: wrap; justify-content: center;
+      margin-top: 40px;
+    }
+    .pipe-step {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 24px; text-align: center;
+      min-width: 160px;
+    }
+    .pipe-step .ps-num  { font-size: .7rem; color: var(--accent); font-weight: 700; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 6px; }
+    .pipe-step .ps-name { font-size: .95rem; font-weight: 700; }
+    .pipe-step .ps-sub  { font-size: .78rem; color: var(--muted); margin-top: 4px; }
+    .pipe-arrow { font-size: 1.4rem; color: var(--accent3); padding: 0 10px; }
+
+    /* ── TECH STACK ──────────────────────────────────────── */
+    .tech-grid { display: flex; flex-wrap: wrap; gap: 12px; }
+    .tech-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 999px; padding: 8px 18px;
+      font-size: .85rem; font-weight: 600;
+    }
+    .tech-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+    /* ── FOOTER ──────────────────────────────────────────── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: .85rem;
+    }
+    footer a { color: var(--accent2); text-decoration: none; }
+    footer a:hover { text-decoration: underline; }
+
+    /* ── RGE CANVAS ──────────────────────────────────────── */
+    .canvas-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-top: 40px;
+    }
+    .canvas-title { font-size: .8rem; color: var(--muted); margin-bottom: 12px; letter-spacing: .05em; }
+    canvas { width: 100%; height: 220px; display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ══ HERO ══════════════════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="badge">Standard Model · RGE · Bayesian Inference</div>
+  <h1>Advanced Physics Model</h1>
+  <p>
+    Neural RGE Layer coupled to a Bayesian MultiModalNet inference engine —
+    running SM couplings from GUT scale to M<sub>Z</sub>, predicting BSM-sensitive
+    observables with full posterior uncertainty.
+  </p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="https://github.com/mickzaw-ctrl/advanced-physics-model">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+        <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57
+        0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695
+        -.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305
+        3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385
+        1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405
+        3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12
+        3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81
+        1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0
+        24 12c0-6.63-5.37-12-12-12z"/>
+      </svg>
+      View on GitHub
+    </a>
+    <a class="btn btn-ghost" href="https://github.com/mickzaw-ctrl/advanced-physics-model/blob/main/README.md">
+      Documentation
+    </a>
+  </div>
+</div>
+
+<!-- ══ STATS ══════════════════════════════════════════════════════════════ -->
+<div class="stats">
+  <div class="stat"><div class="stat-val">6</div><div class="stat-lab">Observable Heads</div></div>
+  <div class="stat"><div class="stat-val">12</div><div class="stat-lab">SM Fermions</div></div>
+  <div class="stat"><div class="stat-val">4</div><div class="stat-lab">Data Streams</div></div>
+  <div class="stat"><div class="stat-val">RK4</div><div class="stat-lab">Integrator</div></div>
+  <div class="stat"><div class="stat-val">1-loop</div><div class="stat-lab">RGE order</div></div>
+  <div class="stat"><div class="stat-val">2×10¹⁶</div><div class="stat-lab">M_GUT (GeV)</div></div>
+</div>
+
+<!-- ══ MODULES ════════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Core Modules</div>
+    <h2>Four physics engines in one pipeline</h2>
+    <p class="section-sub">Each module is self-contained pure TypeScript — no external physics library dependencies.</p>
+
+    <div class="cards">
+      <div class="card" style="--card-accent: #6366f1">
+        <div class="card-icon">⚛</div>
+        <h3>Neural RGE Layer</h3>
+        <p>Runs coupled 1-loop SM renormalization group equations from the GUT scale (2×10¹⁶ GeV) down to M<sub>Z</sub> via RK4, with a learned neural residual correction on the top Yukawa coupling.</p>
+      </div>
+      <div class="card" style="--card-accent: #a78bfa">
+        <div class="card-icon">🔭</div>
+        <h3>Bayesian MultiModalNet</h3>
+        <p>Fuses cosmology, gravitational waves, multi-messenger, and particle physics streams into six BSM-sensitive observable predictions with full Monte Carlo posterior uncertainty.</p>
+      </div>
+      <div class="card" style="--card-accent: #34d399">
+        <div class="card-icon">⚖</div>
+        <h3>Fermion Mass Predictor</h3>
+        <p>Full 12-fermion SM spectrum using PDG 2024 values. Includes individual Yukawa RGE running, Froggatt–Nielsen texture fitting, Koide relation, and b–τ Yukawa unification tests.</p>
+      </div>
+      <div class="card" style="--card-accent: #38bdf8">
+        <div class="card-icon">🌐</div>
+        <h3>Federated Averaging</h3>
+        <p>Privacy-preserving distributed training across ATLAS, CMS, DUNE, IceCube, and Virgo nodes. Only weight norms are shared — never raw experimental data.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ PIPELINE FLOW ══════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Inference Pipeline</div>
+    <h2>From GUT scale to observable predictions</h2>
+    <p class="section-sub">A single forward pass spans 14 orders of magnitude in energy.</p>
+
+    <div class="pipeline">
+      <div class="pipe-step">
+        <div class="ps-num">Step 1</div>
+        <div class="ps-name">GUT Boundary</div>
+        <div class="ps-sub">2×10¹⁶ GeV</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="ps-num">Step 2</div>
+        <div class="ps-name">Neural RGE</div>
+        <div class="ps-sub">RK4 + residual</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="ps-num">Step 3</div>
+        <div class="ps-name">Lab Scale yt</div>
+        <div class="ps-sub">M<sub>Z</sub> = 91.2 GeV</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="ps-num">Step 4</div>
+        <div class="ps-name">Stream Fusion</div>
+        <div class="ps-sub">4 modal inputs</div>
+      </div>
+      <div class="pipe-arrow">→</div>
+      <div class="pipe-step">
+        <div class="ps-num">Step 5</div>
+        <div class="ps-name">Posteriors</div>
+        <div class="ps-sub">6 BSM heads</div>
+      </div>
+    </div>
+
+    <!-- Live RGE canvas -->
+    <div class="canvas-wrap">
+      <div class="canvas-title">RUNNING COUPLINGS — Simulated RGE trajectory (log₁₀μ / GeV)</div>
+      <canvas id="rgeCanvas"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══ EQUATIONS ══════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Key Equations</div>
+    <h2>The maths under the hood</h2>
+    <p class="section-sub">Pure 1-loop Standard Model — implemented directly in TypeScript without approximation.</p>
+
+    <div class="eq-grid">
+      <div class="eq-box">
+        <h4>1-loop gauge beta functions</h4>
+        <pre>dg₁/dt = (41/10) · g₁³ / (16π²)
+dg₂/dt = (−19/6)· g₂³ / (16π²)
+dg₃/dt = (−7)   · g₃³ / (16π²)
+
+t = ln(μ)</pre>
+      </div>
+      <div class="eq-box">
+        <h4>Top Yukawa running</h4>
+        <pre>dyt/dt = yt · (9/2·yt² + 3/2·yb² + ytau²
+        − 17/12·g₁² − 9/4·g₂² − 8·g₃²)
+        / (16π²) + δyt_neural</pre>
+      </div>
+      <div class="eq-box">
+        <h4>Neural residual correction</h4>
+        <pre>gate(μ) = σ((log₁₀μ − 8) / 4)
+δyt = gain · 0.06 · gate · tanh(yt)</pre>
+      </div>
+      <div class="eq-box">
+        <h4>Posterior uncertainty</h4>
+        <pre>balance = 1 − ‖w − (¼,¼,¼,¼)‖₂
+ε = σ₀ · (1.4 − 0.6 · balance)
+ELBO = Σ log p(x|θ) − KL(q‖p)</pre>
+      </div>
+      <div class="eq-box">
+        <h4>Froggatt–Nielsen texture</h4>
+        <pre>m_f = c_f · (v/√2) · λ^{n_f}
+v = 246.22 GeV (EW VEV)
+λ — expansion parameter</pre>
+      </div>
+      <div class="eq-box">
+        <h4>Koide relation</h4>
+        <pre>Q_K = (m_e + m_μ + m_τ)
+    / (√m_e + √m_μ + √m_τ)²
+Q_K ≈ 2/3  (observed: ~0.6667)</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ API ════════════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">API Reference</div>
+    <h2>REST endpoints</h2>
+    <p class="section-sub">All endpoints are served from the Next.js App Router. No authentication required for GET routes.</p>
+
+    <div class="api-list">
+      <div class="api-item">
+        <span class="method get">GET</span>
+        <div>
+          <div class="api-path">/api/rge</div>
+          <div class="api-desc">Run the Neural RGE Layer. Returns full coupling trajectory from M_GUT to target scale. Params: <code>ytGut</code>, <code>neuralGain</code>, <code>targetGeV</code>.</div>
+        </div>
+      </div>
+      <div class="api-item">
+        <span class="method post">POST</span>
+        <div>
+          <div class="api-path">/api/inference</div>
+          <div class="api-desc">Full Bayesian inference run. Accepts stream weights, RGE params, posterior scale. Returns 6 observable posteriors, ELBO, and mean KL divergence.</div>
+        </div>
+      </div>
+      <div class="api-item">
+        <span class="method get">GET</span>
+        <div>
+          <div class="api-path">/api/fermions</div>
+          <div class="api-desc">Full SM fermion spectrum (PDG 2024), Koide relation test, b–τ unification result. Optional <code>?run=key</code> for single-fermion Yukawa RGE trajectory.</div>
+        </div>
+      </div>
+      <div class="api-item">
+        <span class="method get">GET</span>
+        <div>
+          <div class="api-path">/api/federated</div>
+          <div class="api-desc">Current federated node statuses and FedAvg global aggregate.</div>
+        </div>
+      </div>
+      <div class="api-item">
+        <span class="method post">POST</span>
+        <div>
+          <div class="api-path">/api/federated</div>
+          <div class="api-desc">Run one federated training round — each node performs local SGD, then FedAvg recomputes the global model.</div>
+        </div>
+      </div>
+      <div class="api-item">
+        <span class="method get">GET</span>
+        <div>
+          <div class="api-path">/api/runs · /api/heads · /api/streams · /api/health</div>
+          <div class="api-desc">Stored inference runs, observable head definitions, data stream statuses, and health check.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ TECH ═══════════════════════════════════════════════════════════════ -->
+<section>
+  <div class="container">
+    <div class="section-label">Tech Stack</div>
+    <h2>Built with</h2>
+    <p class="section-sub">Physics engine in pure TypeScript — no WASM, no Python bridge, no external physics deps.</p>
+    <div class="tech-grid">
+      <div class="tech-pill"><div class="tech-dot" style="background:#6366f1"></div>Next.js 16</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#38bdf8"></div>TypeScript 5.9</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#34d399"></div>Drizzle ORM</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#a78bfa"></div>PostgreSQL 14+</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#f472b6"></div>Tailwind CSS 4</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#fb923c"></div>Runge-Kutta 4</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#fbbf24"></div>Variational Bayes</div>
+      <div class="tech-pill"><div class="tech-dot" style="background:#e2e8f0"></div>FedAvg</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ FOOTER ═════════════════════════════════════════════════════════════ -->
+<footer>
+  <div>
+    <strong>Advanced Physics Model</strong> —
+    Neural RGE Layer + Bayesian MultiModalNet
+  </div>
+  <div style="margin-top:8px">
+    <a href="https://github.com/mickzaw-ctrl/advanced-physics-model">GitHub</a> ·
+    <a href="https://github.com/mickzaw-ctrl/advanced-physics-model/blob/main/README.md">README</a> ·
+    PDG 2024 · SM 1-loop RGEs
+  </div>
+</footer>
+
+<!-- ══ LIVE RGE CANVAS ════════════════════════════════════════════════════ -->
+<script>
+(function() {
+  const canvas = document.getElementById('rgeCanvas');
+  const dpr = window.devicePixelRatio || 1;
+  const W = canvas.parentElement.clientWidth - 48;
+  const H = 220;
+  canvas.width  = W * dpr;
+  canvas.height = H * dpr;
+  canvas.style.width  = W + 'px';
+  canvas.style.height = H + 'px';
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+
+  // Simulate RGE: downward from log10(2e16)=16.3 to log10(91.2)=1.96
+  const LOOP = 1 / (16 * Math.PI * Math.PI);
+  const B = [41/10, -19/6, -7];
+  let g = [0.58, 0.52, 0.53], yt = 0.48, yb = 0.264, ytau = 0.288;
+  const tS = Math.log(2e16), tE = Math.log(91.2), N = 80;
+  const dt = (tE - tS) / N;
+
+  const pts = { g1:[], g2:[], g3:[], yt:[] };
+  const logMus = [];
+
+  for (let i = 0; i <= N; i++) {
+    const t = tS + dt * i;
+    const mu = Math.exp(t);
+    logMus.push(Math.log10(mu));
+
+    const clamp = v => Math.max(0, Math.min(4, isFinite(v) ? v : 0));
+    g = g.map(v => clamp(v));
+    yt = clamp(yt); yb = clamp(yb); ytau = clamp(ytau);
+
+    pts.g1.push(g[0]); pts.g2.push(g[1]); pts.g3.push(g[2]);
+    // neural residual
+    const x = (Math.log10(mu) - 8) / 4;
+    const gate = 1 / (1 + Math.exp(-x));
+    const neural = 1.0 * 0.06 * gate * Math.tanh(yt);
+    pts.yt.push(yt + neural);
+
+    if (i < N) {
+      const dg1 = LOOP * B[0] * g[0]**3;
+      const dg2 = LOOP * B[1] * g[1]**3;
+      const dg3 = LOOP * B[2] * g[2]**3;
+      const gaugeTop = 17/12*g[0]**2 + 9/4*g[1]**2 + 8*g[2]**2;
+      const dyt  = LOOP * yt  * (4.5*yt**2 + 1.5*yb**2 + ytau**2 - gaugeTop);
+      g[0]+=dg1*dt; g[1]+=dg2*dt; g[2]+=dg3*dt; yt+=dyt*dt;
+    }
+  }
+
+  // Draw
+  const pad = { t:24, r:16, b:36, l:44 };
+  const pw = W - pad.l - pad.r;
+  const ph = H - pad.t - pad.b;
+
+  const minX = logMus[logMus.length-1], maxX = logMus[0];
+  const allVals = [...pts.g1,...pts.g2,...pts.g3,...pts.yt];
+  const minY = Math.min(...allVals), maxY = Math.max(...allVals);
+
+  const tx = v => pad.l + (1 - (v - minX)/(maxX - minX)) * pw;
+  const ty = v => pad.t + (1 - (v - minY)/(maxY - minY)) * ph;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(31,41,55,.8)';
+  ctx.lineWidth = 1;
+  for (let g2 = 0; g2 <= 4; g2++) {
+    const yy = minY + g2*(maxY-minY)/4;
+    ctx.beginPath(); ctx.moveTo(pad.l, ty(yy)); ctx.lineTo(pad.l+pw, ty(yy)); ctx.stroke();
+  }
+
+  // Axes labels
+  ctx.fillStyle = '#64748b'; ctx.font = '11px monospace'; ctx.textAlign = 'right';
+  for (let g2 = 0; g2 <= 4; g2++) {
+    const yy = minY + g2*(maxY-minY)/4;
+    ctx.fillText(yy.toFixed(2), pad.l-6, ty(yy)+4);
+  }
+  ctx.textAlign = 'center';
+  [2,4,6,8,10,12,14,16].forEach(lm => {
+    if (lm >= minX && lm <= maxX) {
+      ctx.fillText(lm, tx(lm), H - 8);
+    }
+  });
+  ctx.fillStyle = '#475569'; ctx.font = '10px sans-serif';
+  ctx.fillText('log₁₀(μ/GeV)', pad.l + pw/2, H - 0);
+
+  // Curves
+  const lines = [
+    { data: pts.g1, color: '#6366f1', label: 'g₁' },
+    { data: pts.g2, color: '#38bdf8', label: 'g₂' },
+    { data: pts.g3, color: '#f472b6', label: 'g₃' },
+    { data: pts.yt, color: '#34d399', label: 'yₜ + δ_neural' },
+  ];
+
+  lines.forEach(({ data, color }) => {
+    ctx.beginPath();
+    ctx.strokeStyle = color; ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+    data.forEach((v, i) => {
+      const x = tx(logMus[i]), y = ty(v);
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+  });
+
+  // Legend
+  let lx = pad.l;
+  lines.forEach(({ color, label }) => {
+    ctx.fillStyle = color;
+    ctx.fillRect(lx, pad.t - 14, 16, 3);
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.textAlign = 'left';
+    ctx.fillText(label, lx + 20, pad.t - 8);
+    lx += 90;
+  });
+})();
+</script>
+
+</body>
+</html>
